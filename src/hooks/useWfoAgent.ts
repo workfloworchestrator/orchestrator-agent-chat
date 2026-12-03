@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { chatsUrlOf, describe, type ExportFile } from "../api/client";
 import type { AgentContext, ChatSummary } from "../api/types";
 import { uuid } from "../lib/uuid";
-import { useAgentClient } from "./useAgentClient";
+import { useAgentClient, type AgentClient } from "./useAgentClient";
 import { useChats } from "./useChats";
 import { useStoredThreadId } from "./useStoredThreadId";
 import { useThreadState } from "./useThreadState";
@@ -36,7 +36,7 @@ export interface WfoAgentHandle {
   ready: boolean;
   error: string | null;
   chats: ChatSummary[];
-  send: (text: string) => Promise<void>;
+  send: AgentClient["send"];
   /** Answer the pending interrupts: the next run carries the entries, and the agent acts on the decision. */
   respond: (entries: ResumeEntry[]) => Promise<void>;
   stop: () => void;

@@ -8,8 +8,8 @@ import { uuid } from "../lib/uuid";
 import type { ThreadAction } from "./useThreadState";
 
 export interface AgentClient {
-  /** Send a message on the thread; while a start waits for approval, the message says what to change. */
-  send: (text: string) => Promise<void>;
+  /** Send a message with the given context or the latest page context; while a start waits for approval, the message says what to change. */
+  send: (text: string, messageContext?: AgentContext[]) => Promise<void>;
   /** Answer the pending interrupts: the next run carries the entries, and the agent acts on the decision. */
   respond: (entries: ResumeEntry[]) => Promise<void>;
   /** End the reply in progress. */
@@ -73,13 +73,13 @@ export function useAgentClient({
   }, [url, threadId, dispatch]);
 
   const run = useCallback(
-    async (agent: HttpAgent, resume?: ResumeEntry[]) => {
+    async (agent: HttpAgent, resume?: ResumeEntry[], runContext = contextRef.current ?? []) => {
       if (runningRef.current) return;
       runningRef.current = true;
       dispatch({ type: "run_started" });
       agent.headers = headersRef.current ?? {};
       try {
-        await agent.runAgent({ runId: uuid(), context: contextRef.current ?? [], resume });
+        await agent.runAgent({ runId: uuid(), context: runContext, resume });
       } catch (e) {
         if (!aborted(e)) dispatch({ type: "failed", error: describe(e) });
       } finally {
@@ -95,7 +95,7 @@ export function useAgentClient({
   );
 
   const send = useCallback(
-    async (text: string) => {
+    async (text: string, messageContext?: AgentContext[]) => {
       const agent = agentRef.current;
       const content = text.trim();
       if (!agent || !content || runningRef.current) return;
@@ -109,7 +109,7 @@ export function useAgentClient({
       }));
       agent.setMessages([{ id: uuid(), role: "user", content }]);
       dispatch({ type: "run_streamed", messages: [...agent.messages] });
-      await run(agent, rejected.length ? rejected : undefined);
+      await run(agent, rejected.length ? rejected : undefined, messageContext);
     },
     [dispatch, run],
   );
