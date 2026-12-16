@@ -107,7 +107,7 @@ export interface WfoChatProps {
   ask?: WfoChatAsk;
   /**
    * Lines offered as chips above the input, each sent into the chat on screen with a click. They wait while a
-   * reply is on its way or a form waits for an answer, which a message would end.
+   * reply is on its way or a start waits for approval, which a message would reject.
    */
   actions?: WfoChatAction[];
 }
@@ -256,12 +256,12 @@ export function WfoChat({
   useEffect(() => {
     if (!pendingAsk || flushed.current === pendingAsk || running || loading || !ready) return;
     if (pendingAsk.newChat && threadId === pendingAsk.from) return;
-    if (!pendingAsk.newChat && interrupts.length > 0) return; // a send would cancel the form the chat waits on
+    if (!pendingAsk.newChat && interrupts.length > 0) return; // a send would reject the start the chat waits on
     flushed.current = pendingAsk; // sent once, whatever renders follow
     void sendNow(pendingAsk.text, pendingAsk.context);
   }, [pendingAsk, threadId, running, loading, ready, interrupts.length, sendNow]);
 
-  // An action would cancel an open form, and the client sends nothing during a reply: the chips wait.
+  // An action would reject a start waiting for approval, and the client sends nothing during a reply: the chips wait.
   const actionsWait = chat.interrupts.length > 0 || chat.running || chat.loading || !chat.ready;
   const { downloadExport } = chat;
   // An export the agent prepared: fetched through the chat, as the person asking, and saved as the file it is.

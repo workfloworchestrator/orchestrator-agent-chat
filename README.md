@@ -58,7 +58,7 @@ const [ask, setAsk] = useState<WfoChatAsk>();
 ```
 
 `actions` are the same lines for the chat on screen, as chips above the input. They wait (disabled) while a reply is
-on its way or a form waits for an answer: a message then would end the form.
+on its way or a start waits for approval: a message then would reject the start.
 
 `useWfoAgent` is the hook behind the component, for a host that wants its own chat surface: the thread,
 its interrupts, and `send`, `respond`, `stop`, `newChat`, `listChats`, `openChat`, `deleteChat`,

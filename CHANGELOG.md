@@ -2,20 +2,21 @@
 
 ## Unreleased
 
-## 0.2.3
+## 0.3.0
 
+- **Breaking:** workflow forms are conversational: the agent fills a form's pages in the chat and the popup shows one card,
+  the start to approve. The question card with its chips, text boxes and searchable select is gone, and so are
+  `searchOptions` on `useWfoAgent` and the `GET /chats/{thread}/options/{field}` call. A message typed while
+  the approval is open rejects the start with those words, for the agent to act on, where it used to cancel
+  the form. Needs an agent with the hybrid form-fill (orchestrator-agent `feat/hybrid-form-fill`, #120);
+  an older agent cannot fill forms with this version.
 - `ask` lets the host ask on the person's behalf, such as a button on its page: a new `id` opens the popup on the
   chat and sends `text`, in a new chat with `newChat`. A new chat's question waits until that chat is on screen,
   and a reply in progress is waited out. The same `id` is asked once, across renders and remounts.
 - `actions` offers the host's lines as chips above the input; a click sends one into the chat on screen. They
-  are disabled while a reply is on its way or a form waits for an answer, which a message would end.
+  are disabled while a reply is on its way or a start waits for approval, which a message would reject.
 - `WfoChatAsk` and `WfoChatAction` are exported for both.
 - The package has tests: `npm test` (Vitest, jsdom), part of `npm run check`.
-- Workflow forms are conversational: the agent fills a form's pages in the chat and the popup shows one card,
-  the start to approve. The question card with its chips, text boxes and searchable select is gone, and so are
-  `searchOptions` on `useWfoAgent` and the `GET /chats/{thread}/options/{field}` call. A message typed while
-  the approval is open rejects the start with those words, for the agent to act on, where it used to cancel
-  the form. Needs an agent with the hybrid form-fill (orchestrator-agent `feat/hybrid-form-fill`).
 
 ## 0.2.2
 
